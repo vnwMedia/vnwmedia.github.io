@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Portfolio demo login | VNW Media</title>
+<style>
+:root{color-scheme:light;--blue:#1468ce;--ink:#17283d;--muted:#59687a;--line:#dce4ed}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 80% 0%,#e3f1ff,transparent 60%),#f4f7fa}
+main{width:min(100%,440px);background:#fff;border:1px solid var(--line);border-radius:20px;padding:40px;box-shadow:0 20px 65px #19385d16}
+.logo{display:block;width:min(225px,100%);height:auto;margin:0 0 30px}.eyebrow{color:var(--blue);font-size:12px;letter-spacing:.12em;font-weight:750;text-transform:uppercase;margin:0 0 8px}h1{font-size:30px;line-height:1.18;letter-spacing:-.045em;margin:0 0 10px}p{margin:0 0 24px;color:var(--muted)}label{display:block;font-size:14px;font-weight:650;margin:17px 0 7px}input{font:inherit;color:var(--ink);width:100%;padding:13px 14px;border:1px solid #bac9d8;border-radius:9px;background:#fff}input:focus{outline:3px solid #1468ce29;border-color:var(--blue)}button{width:100%;border:0;background:var(--blue);color:white;border-radius:9px;font:inherit;font-weight:700;margin-top:23px;padding:13px;cursor:pointer}button:hover{background:#0959b7}button:focus-visible,a:focus-visible{outline:3px solid #0059c2;outline-offset:4px}button:disabled{opacity:.6;cursor:not-allowed}.error{font-size:14px;color:#a21f29;margin:14px 0 0;min-height:1.4em}.back{display:inline-block;color:var(--blue);font-size:14px;font-weight:650;text-decoration:none;margin-top:24px}.back:hover{text-decoration:underline}@media(max-width:440px){main{padding:28px 22px}}
+</style>
+</head>
+<body><main>
+<img class="logo" src="/assets/vnwMedia-LogoWhite.png" width="646" height="124" alt="VNW Media">
+<p class="eyebrow">Portfolio preview</p>
+<h1 id="project-title">Demo access</h1>
+<p>Enter your demo credentials to view this project.</p>
+<form id="demo-login-form" autocomplete="off">
+<label for="username">Username</label><input id="username" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false">
+<label for="password">Password</label><input id="password" type="password" required autocomplete="current-password">
+<button type="submit" id="submit" disabled>View demo</button>
+<div class="error" id="error" role="status" aria-live="polite"></div>
+</form>
+<noscript><p>Please enable JavaScript to sign in to this demo.</p></noscript>
+<a class="back" href="/">← Back to all projects</a>
+</main>
+<script>
+(function(){
+  const projects={'Aled-Technologies':'Aled Technologies','LiquidSoldier':'Liquid Soldier','LiquidSoldier-Chatbot':'Liquid Soldier Chatbot','VeeraMahajan':'Veera Mahajan','ClientReporting':'Client Reporting'};
+  const form=document.getElementById('demo-login-form'),error=document.getElementById('error'),submit=document.getElementById('submit');
+  const raw=new URLSearchParams(location.search).get('next');
+  let target,project;
+  try{
+    target=new URL(raw||'/',location.origin);
+    project=target.pathname.split('/')[1];
+    if(target.origin!==location.origin||!Object.prototype.hasOwnProperty.call(projects,project))throw new Error('Invalid project');
+  }catch(e){error.textContent='Choose a project from the portfolio directory.';return;}
+  document.getElementById('project-title').textContent=projects[project];
+  submit.disabled=false;
+  form.addEventListener('submit',function(event){
+    event.preventDefault();error.textContent='';
+    if(document.getElementById('username').value.trim()!=='demo'||document.getElementById('password').value!=='demo'){
+      error.textContent='Incorrect username or password. Please try again.';document.getElementById('password').value='';document.getElementById('password').focus();return;
+    }
+    try{sessionStorage.setItem('vnw-portfolio-demo-v1:'+project,'granted');}
+    catch(e){error.textContent='Your browser must allow session storage to open the demo.';return;}
+    location.replace(target.pathname+target.search+target.hash);
+  });
+})();
+</script></body></html>
