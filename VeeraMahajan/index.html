@@ -212,7 +212,7 @@ let heroClips=mobileHero.matches?mobileHeroTracks.map(track=>track.clip):desktop
 let heroClipIndex=0,heroLastSeek=0,heroPanTime=5,heroPanTrack=-1,heroSeeking=false,heroRevealTimer=0,heroMaskUntil=0;
 function maskHeroTransport(){
   clearTimeout(heroRevealTimer);
-  heroMaskUntil=Date.now()+850;heroLayer.classList.add('hero-switching');
+  heroMaskUntil=Date.now()+1500;heroLayer.classList.add('hero-switching');
 }
 function revealHeroTransport(){
   clearTimeout(heroRevealTimer);
@@ -266,7 +266,7 @@ setInterval(()=>{
   if(!heroReady||!wantsHero||modal.open||heroPlayer.getPlayerState()!==YT.PlayerState.PLAYING)return;
   const t=heroPlayer.getCurrentTime(),[start,end]=heroClips[heroClipIndex];
   // While YouTube is seeking, don't pan back toward the preceding clip.
-  if(t>=start-.3&&t<end+.5){if(heroSeeking){heroSeeking=false;revealHeroTransport()}followHero(t)}
+  if(t>=start-.3&&t<end+.5){if(heroSeeking){heroSeeking=false;heroMaskUntil=Math.max(heroMaskUntil,Date.now()+1500);revealHeroTransport()}followHero(t)}
   if(heroSeeking){if(Date.now()-heroLastSeek>5000)seekHeroClip(heroClipIndex);return}
   if(Date.now()-heroLastSeek>=1200&&t>=end-.2)nextHeroClip();
 },100);
