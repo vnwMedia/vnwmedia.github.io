@@ -110,14 +110,15 @@ header.stuck .brand img{width:235px;max-height:80px;filter:none}
 #press .pm-education-icon i:after{content:"";position:absolute;left:7px;right:7px;top:14px;height:9px;border-radius:0 0 50% 50%;background:currentColor;clip-path:polygon(0 0,50% 45%,100% 0,100% 100%,0 100%);}
 @media(max-width:680px){#press .pm-credential-grid{gap:12px;margin-top:23px}#press .pm-credential-grid .pm-credential{padding:15px 13px 17px}#press .pm-credential-grid .pm-credential b{font-size:17px}#press .pm-credential-grid .pm-credential small{font-size:13px}}
 @media(max-width:360px){#press .pm-credential-grid{grid-template-columns:1fr}}
-/* Mobile: balanced video crop, with an editorial text overlay.
+/* Mobile: subject-following crop of the original YouTube video.
    The lower 20% of the original video is clipped to keep embedded captions out of view. */
 .hero-video-status{display:none}
 @media (max-width:980px) and (orientation:portrait),(max-width:680px){
-  .hero{--mobile-video-top:98px;--mobile-video-height:clamp(372px,105vw,565px);--mobile-headline-offset:clamp(84px,25vw,154px);min-height:auto;padding-top:calc(var(--mobile-video-top) + var(--mobile-headline-offset));padding-bottom:40px;align-items:flex-start}
+  .hero{--mobile-video-top:98px;--mobile-video-height:clamp(450px,130vw,660px);--mobile-headline-offset:clamp(175px,54vw,280px);min-height:auto;padding-top:calc(var(--mobile-video-top) + var(--mobile-headline-offset));padding-bottom:40px;align-items:flex-start}
   .hero-video{inset:var(--mobile-video-top) 0 auto;width:100%;height:var(--mobile-video-height);aspect-ratio:auto;container-type:normal;background:#16272c}
-  .hero-video iframe,.hero-video #hero-player{width:max(100%,calc(var(--mobile-video-height) * 2.222222));height:calc(var(--mobile-video-height) * 1.25);max-width:none;top:0;left:50%;transform:translateX(-50%)}
-  .hero-video::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,26,29,.06) 0%,rgba(15,26,29,.17) 16%,rgba(15,26,29,.63) 35%,rgba(15,26,29,.82) 65%,#16272c 100%);pointer-events:none}
+  .hero-video iframe,.hero-video #hero-player{width:max(100%,calc(var(--mobile-video-height) * 2.222222));height:calc(var(--mobile-video-height) * 1.25);max-width:none;top:0;left:50%;transform:translateX(calc(-50% + var(--hero-pan-offset, -10%)));transition:transform .14s linear;will-change:transform} 
+  .hero-video.hero-cut iframe,.hero-video.hero-cut #hero-player{transition:none}
+  .hero-video::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,26,29,.06) 0%,rgba(15,26,29,.12) 20%,rgba(15,26,29,.38) 35%,rgba(15,26,29,.79) 54%,#16272c 100%);pointer-events:none}
   .hero::after{background:none!important}
   .hero-video-status{display:grid;place-items:center;position:absolute;top:var(--mobile-video-top);left:0;width:100%;height:var(--mobile-headline-offset);color:#a9c9cb;font-size:13px;z-index:-1;background:radial-gradient(ellipse at center,#263c41,#16272c 85%)}
   .hero:has(.hero-video.has-played) .hero-video-status{display:none}
@@ -192,20 +193,78 @@ const track=document.querySelector('#reviews');function move(dir){const step=tra
 const heroLayer=document.querySelector('#heroVideo'),heroToggle=document.querySelector('#heroToggle'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let heroPlayer=null,heroLoaded=false,heroReady=false,wantsHero=!reduced.matches,modalPaused=false;
 // Curated speaking footage only; skip embedded testimonial and title slides.
-const heroClips=[[5,38.5],[80,102],[178,212],[245,263]];
-let heroClipIndex=0,heroLastSeek=0;
-function nextHeroClip(){if(!heroReady||!wantsHero||modal.open)return;heroClipIndex=(heroClipIndex+1)%heroClips.length;heroLastSeek=Date.now();heroPlayer.seekTo(heroClips[heroClipIndex][0],true);heroPlayer.playVideo()}
-setInterval(()=>{if(!heroReady||!wantsHero||modal.open||heroPlayer.getPlayerState()!==YT.PlayerState.PLAYING||Date.now()-heroLastSeek<1800)return;const t=heroPlayer.getCurrentTime();if(t>=heroClips[heroClipIndex][1]-.2)nextHeroClip()},100);
+const desktopHeroClips=[[5,38.5],[80,102],[178,212],[245,263]];
+const mobileHero=matchMedia('(max-width:980px) and (orientation:portrait),(max-width:680px)');
+// Mobile avoids the wide opening TEDx stage angles and uses the same source video.
+// Each keyframe is [original video time, horizontal center of Veera in the source frame].
+const mobileHeroTracks=[
+  {clip:[5,8.2],points:[[5,.60],[6,.55],[7,.49],[7.86,.45],[8.2,.46]]},
+  {clip:[80,102],points:[[80,.48],[85,.52],[90,.53],[95,.56],[100,.585],[102,.58]]},
+  {clip:[178,212],points:[[178,.54],[184,.515],[190,.43],[196,.52],[202,.49],[208,.47],[212,.475]]},
+  {clip:[245,263],points:[[245,.55],[249,.51],[253,.65],[257,.60],[262,.57],[263,.55]]},
+  {clip:[22,26.25],points:[[22,.57],[24,.57],[25,.57],[26.25,.56]]},
+  {clip:[35.65,38.5],points:[[35.65,.38],[36.2,.39],[38,.40],[38.5,.40]]}
+];
+let heroClips=mobileHero.matches?mobileHeroTracks.map(track=>track.clip):desktopHeroClips;
+let heroClipIndex=0,heroLastSeek=0,heroPanTime=5,heroPanTrack=-1,heroSeeking=false;
+function followHero(t,instant=false){
+  if(!mobileHero.matches){heroLayer.style.removeProperty('--hero-pan-offset');return}
+  const track=mobileHeroTracks[heroClipIndex],frame=heroLayer.querySelector('iframe');
+  if(!track||!frame)return;
+  const points=track.points;
+  let x=points[0][1];
+  for(let i=1;i<points.length;i++){
+    const [a,ax]=points[i-1],[b,bx]=points[i];
+    if(t>=b){x=bx;continue}
+    if(t>a)x=ax+(bx-ax)*(t-a)/(b-a);
+    break;
+  }
+  const width=frame.offsetWidth,visible=heroLayer.clientWidth;
+  const limit=Math.max(0,(width-visible)/2);
+  const shift=Math.max(-limit,Math.min(limit,(.5-x)*width));
+  if(instant||heroPanTrack!==heroClipIndex){
+    heroLayer.classList.add('hero-cut');
+    heroLayer.style.setProperty('--hero-pan-offset',shift.toFixed(2)+'px');
+    void frame.offsetWidth;
+    heroLayer.classList.remove('hero-cut');
+  }else heroLayer.style.setProperty('--hero-pan-offset',shift.toFixed(2)+'px');
+  heroPanTrack=heroClipIndex;heroPanTime=t;
+}
+function seekHeroClip(index){
+  heroClipIndex=index;heroLastSeek=Date.now();heroSeeking=true;
+  const start=heroClips[index][0];followHero(start,true);
+  heroPlayer.seekTo(start,true);heroPlayer.playVideo();
+}
+function nextHeroClip(){if(!heroReady||!wantsHero||modal.open)return;seekHeroClip((heroClipIndex+1)%heroClips.length)}
+function changeHeroLayout(){
+  const t=heroReady?heroPlayer.getCurrentTime():5;
+  heroClips=mobileHero.matches?mobileHeroTracks.map(track=>track.clip):desktopHeroClips;
+  const index=heroClips.findIndex(([start,end])=>t>=start-.25&&t<end);
+  heroClipIndex=index<0?0:index;heroPanTrack=-1;heroSeeking=false;
+  if(index<0&&heroReady&&wantsHero&&!modal.open)seekHeroClip(0);
+  else followHero(index<0?heroClips[0][0]:t,true);
+}
+mobileHero.addEventListener('change',changeHeroLayout);
+window.addEventListener('resize',()=>followHero(heroPanTime,true),{passive:true});
+setInterval(()=>{
+  if(!heroReady||!wantsHero||modal.open||heroPlayer.getPlayerState()!==YT.PlayerState.PLAYING)return;
+  const t=heroPlayer.getCurrentTime(),[start,end]=heroClips[heroClipIndex];
+  // While YouTube is seeking, don't pan back toward the preceding clip.
+  if(t>=start-.3&&t<end+.5){heroSeeking=false;followHero(t)}
+  if(heroSeeking){if(Date.now()-heroLastSeek>5000)seekHeroClip(heroClipIndex);return}
+  if(Date.now()-heroLastSeek>=1200&&t>=end-.2)nextHeroClip();
+},100);
 function heroLabel(playing){heroToggle.innerHTML=playing?'<span aria-hidden="true">Ⅱ</span> Pause video':'<span aria-hidden="true">▶</span> Play video';heroToggle.setAttribute('aria-label',playing?'Pause background video':'Play background video');const status=document.querySelector('#heroVideoStatus');if(status)status.textContent=playing?'Loading video…':'Tap Play video to watch Veera';}
 function heroPlaying(){heroLayer.classList.add('has-played','is-playing');heroLabel(true)}
 function ensureHero(){
   if(heroLoaded)return;
   heroLoaded=true;
   const iframe=window.mountVeeraHero(wantsHero);
+  followHero(heroClips[heroClipIndex][0],true);
   window.loadVeeraHeroAPI().then(()=>{
     heroPlayer=new YT.Player(iframe,{events:{
       onReady:e=>{
-        heroReady=true;e.target.mute();
+        heroReady=true;e.target.mute();followHero(heroClips[heroClipIndex][0],true);
         if(wantsHero&&!modal.open){
           if(e.target.getPlayerState()===YT.PlayerState.PLAYING)heroPlaying();
           else e.target.playVideo();
