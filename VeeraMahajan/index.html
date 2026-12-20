@@ -52,9 +52,6 @@ dialog{padding:0;background:#111;border:0;color:white;max-width:min(92vw,1000px)
 .hero::before{z-index:-3}
 .hero-video{position:absolute;inset:0;overflow:hidden;container-type:size;z-index:-2;pointer-events:none;opacity:0;transition:opacity .45s ease}
 .hero-video.is-playing,.hero-video.has-played{opacity:1}
-/* Keep transient YouTube transport feedback out of the hero during scene changes. */
-.hero-video.hero-switching{opacity:0!important;transition:none!important}
-.hero-video:not(.hero-switching){transition:opacity .3s ease}
 .hero-video iframe,.hero-video #hero-player{position:absolute;top:50%;left:50%;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);max-width:none;transform:translate(-50%,-50%);border:0;pointer-events:none}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(15,26,29,.86) 0%,rgba(15,26,29,.62) 48%,rgba(15,26,29,.20) 100%),linear-gradient(0deg,#11272bed 0%,transparent 63%);pointer-events:none;opacity:0;transition:opacity .45s}
 .hero:has(.hero-video.has-played)::after{opacity:1}
@@ -121,7 +118,7 @@ header.stuck .brand img{width:235px;max-height:80px;filter:none}
   .hero-video{inset:var(--mobile-video-top) 0 auto;width:100%;height:var(--mobile-video-height);aspect-ratio:auto;container-type:normal;background:#16272c}
   .hero-video iframe,.hero-video #hero-player{width:max(100%,calc(var(--mobile-video-height) * 2.444444));height:calc(var(--mobile-video-height) * 1.375);max-width:none;top:calc(var(--mobile-video-height) * -.125);left:50%;transform:translateX(calc(-50% + var(--hero-pan-offset, -10%)));transition:transform .14s linear;will-change:transform} 
   .hero-video.hero-cut iframe,.hero-video.hero-cut #hero-player{transition:none}
-  .hero-video::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,26,29,.06) 0%,rgba(15,26,29,.12) 20%,rgba(15,26,29,.38) 35%,rgba(15,26,29,.79) 54%,#16272c 100%);pointer-events:none}
+  .hero-video::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at calc(50% + var(--hero-pan-offset,0px)) 56.25%,#16272c 0 36px,rgba(22,39,44,.97) 40px,rgba(22,39,44,.63) 65px,rgba(22,39,44,0) 116px),linear-gradient(180deg,rgba(15,26,29,.06) 0%,rgba(15,26,29,.12) 20%,rgba(15,26,29,.38) 35%,rgba(15,26,29,.79) 54%,#16272c 100%);pointer-events:none}
   .hero::after{background:none!important}
   .hero-video-status{display:grid;place-items:center;position:absolute;top:var(--mobile-video-top);left:0;width:100%;height:var(--mobile-headline-offset);color:#a9c9cb;font-size:13px;z-index:-1;background:radial-gradient(ellipse at center,#263c41,#16272c 85%)}
   .hero:has(.hero-video.has-played) .hero-video-status{display:none}
@@ -209,18 +206,7 @@ const mobileHeroTracks=[
   {clip:[35.65,38.5],points:[[35.65,.38],[36.2,.39],[38,.40],[38.5,.40]]}
 ];
 let heroClips=mobileHero.matches?mobileHeroTracks.map(track=>track.clip):desktopHeroClips;
-let heroClipIndex=0,heroLastSeek=0,heroPanTime=5,heroPanTrack=-1,heroSeeking=false,heroRevealTimer=0,heroMaskUntil=0;
-function maskHeroTransport(){
-  clearTimeout(heroRevealTimer);
-  heroMaskUntil=Date.now()+1500;heroLayer.classList.add('hero-switching');
-}
-function revealHeroTransport(){
-  clearTimeout(heroRevealTimer);
-  const remaining=Math.max(0,heroMaskUntil-Date.now());
-  heroRevealTimer=setTimeout(()=>{
-    if(!heroSeeking)heroLayer.classList.remove('hero-switching');
-  },remaining);
-}
+let heroClipIndex=0,heroLastSeek=0,heroPanTime=5,heroPanTrack=-1,heroSeeking=false;
 function followHero(t,instant=false){
   if(!mobileHero.matches){heroLayer.style.removeProperty('--hero-pan-offset');return}
   const track=mobileHeroTracks[heroClipIndex],frame=heroLayer.querySelector('iframe');
@@ -245,7 +231,7 @@ function followHero(t,instant=false){
   heroPanTrack=heroClipIndex;heroPanTime=t;
 }
 function seekHeroClip(index){
-  heroClipIndex=index;heroLastSeek=Date.now();heroSeeking=true;maskHeroTransport();
+  heroClipIndex=index;heroLastSeek=Date.now();heroSeeking=true;
   const start=heroClips[index][0];followHero(start,true);
   // Seeking an already playing YouTube player preserves playback. Reissuing playVideo flashes its native center icon.
   const state=heroPlayer.getPlayerState();heroPlayer.seekTo(start,true);
@@ -256,7 +242,7 @@ function changeHeroLayout(){
   const t=heroReady?heroPlayer.getCurrentTime():5;
   heroClips=mobileHero.matches?mobileHeroTracks.map(track=>track.clip):desktopHeroClips;
   const index=heroClips.findIndex(([start,end])=>t>=start-.25&&t<end);
-  heroClipIndex=index<0?0:index;heroPanTrack=-1;heroSeeking=false;revealHeroTransport();
+  heroClipIndex=index<0?0:index;heroPanTrack=-1;heroSeeking=false;
   if(index<0&&heroReady&&wantsHero&&!modal.open)seekHeroClip(0);
   else followHero(index<0?heroClips[0][0]:t,true);
 }
@@ -266,7 +252,7 @@ setInterval(()=>{
   if(!heroReady||!wantsHero||modal.open||heroPlayer.getPlayerState()!==YT.PlayerState.PLAYING)return;
   const t=heroPlayer.getCurrentTime(),[start,end]=heroClips[heroClipIndex];
   // While YouTube is seeking, don't pan back toward the preceding clip.
-  if(t>=start-.3&&t<end+.5){if(heroSeeking){heroSeeking=false;heroMaskUntil=Math.max(heroMaskUntil,Date.now()+1500);revealHeroTransport()}followHero(t)}
+  if(t>=start-.3&&t<end+.5){heroSeeking=false;followHero(t)}
   if(heroSeeking){if(Date.now()-heroLastSeek>5000)seekHeroClip(heroClipIndex);return}
   if(Date.now()-heroLastSeek>=1200&&t>=end-.2)nextHeroClip();
 },100);
@@ -275,12 +261,10 @@ function resumeHeroIfNeeded(){
   if(!heroReady||!wantsHero||modal.open)return;
   const state=heroPlayer.getPlayerState();
   if(state===YT.PlayerState.PLAYING||state===YT.PlayerState.BUFFERING)return;
-  maskHeroTransport();heroPlayer.playVideo();
-  if(!heroSeeking)revealHeroTransport();
+  heroPlayer.playVideo();
 }
 function heroPlaying(){
   clearTimeout(heroResumeTimer);
-  if(!heroLayer.classList.contains('has-played')){maskHeroTransport();revealHeroTransport()}
   heroLayer.classList.add('has-played','is-playing');heroLabel(true)
 }
 function ensureHero(){
@@ -306,7 +290,7 @@ function ensureHero(){
           // A temporary pause during a seek is not a user pause. Only resume when the player is still paused.
           if(heroSeeking&&wantsHero&&!modal.open){
             clearTimeout(heroResumeTimer);heroResumeTimer=setTimeout(resumeHeroIfNeeded,400);
-          }else{heroLabel(false);heroSeeking=false;revealHeroTransport()}
+          }else{heroLabel(false)}
         }
         else if(e.data===YT.PlayerState.ENDED&&wantsHero&&!modal.open){heroClipIndex=heroClips.length-1;nextHeroClip()}
       },
@@ -316,7 +300,7 @@ function ensureHero(){
   }).catch(()=>{heroLoaded=false;wantsHero=false;heroLabel(false)});
 }
 heroLabel(wantsHero);if(wantsHero)ensureHero();
-heroToggle.addEventListener('click',()=>{wantsHero=!wantsHero;heroLabel(wantsHero);if(wantsHero){ensureHero();if(heroReady){heroPlayer.mute();resumeHeroIfNeeded()}}else if(heroReady){clearTimeout(heroResumeTimer);heroSeeking=false;maskHeroTransport();heroPlayer.pauseVideo();revealHeroTransport()}});
+heroToggle.addEventListener('click',()=>{wantsHero=!wantsHero;heroLabel(wantsHero);if(wantsHero){ensureHero();if(heroReady){heroPlayer.mute();resumeHeroIfNeeded()}}else if(heroReady){clearTimeout(heroResumeTimer);heroPlayer.pauseVideo()}});
 document.querySelectorAll('[data-video]').forEach(button=>button.addEventListener('click',()=>{modalPaused=wantsHero;if(heroReady)heroPlayer.pauseVideo()}));
 modal.addEventListener('close',()=>{if(modalPaused&&wantsHero&&heroReady){heroPlayer.mute();resumeHeroIfNeeded()}modalPaused=false});
 reduced.addEventListener('change',e=>{if(e.matches){wantsHero=false;if(heroReady)heroPlayer.pauseVideo();heroLabel(false)}});
