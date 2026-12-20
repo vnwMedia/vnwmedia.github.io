@@ -191,7 +191,7 @@ const modal=document.querySelector('#videoModal'),frame=modal.querySelector('ifr
 const track=document.querySelector('#reviews');function move(dir){const step=track.querySelector('.review').offsetWidth+18;const max=track.scrollWidth-track.clientWidth;if(dir>0&&track.scrollLeft>=max-4)track.scrollTo({left:0,behavior:'smooth'});else if(dir<0&&track.scrollLeft<=4)track.scrollTo({left:max,behavior:'smooth'});else track.scrollBy({left:dir*step,behavior:'smooth'})}document.querySelector('#prev').onclick=()=>move(-1);document.querySelector('#next').onclick=()=>move(1);
 
 const heroLayer=document.querySelector('#heroVideo'),heroToggle=document.querySelector('#heroToggle'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let heroPlayer=null,heroLoaded=false,heroReady=false,wantsHero=!reduced.matches,modalPaused=false;
+let heroPlayer=null,heroLoaded=false,heroReady=false,wantsHero=!reduced.matches,modalPaused=false,heroResumeTimer=0;
 // Curated speaking footage only; skip embedded testimonial and title slides.
 const desktopHeroClips=[[5,38.5],[80,102],[178,212],[245,263]];
 const mobileHero=matchMedia('(max-width:980px) and (orientation:portrait),(max-width:680px)');
@@ -233,7 +233,9 @@ function followHero(t,instant=false){
 function seekHeroClip(index){
   heroClipIndex=index;heroLastSeek=Date.now();heroSeeking=true;
   const start=heroClips[index][0];followHero(start,true);
-  heroPlayer.seekTo(start,true);heroPlayer.playVideo();
+  // Seeking an already playing YouTube player preserves playback. Reissuing playVideo flashes its native center icon.
+  const state=heroPlayer.getPlayerState();heroPlayer.seekTo(start,true);
+  if(state===YT.PlayerState.ENDED||state===YT.PlayerState.PAUSED||state===YT.PlayerState.CUED)resumeHeroIfNeeded();
 }
 function nextHeroClip(){if(!heroReady||!wantsHero||modal.open)return;seekHeroClip((heroClipIndex+1)%heroClips.length)}
 function changeHeroLayout(){
@@ -255,7 +257,16 @@ setInterval(()=>{
   if(Date.now()-heroLastSeek>=1200&&t>=end-.2)nextHeroClip();
 },100);
 function heroLabel(playing){heroToggle.innerHTML=playing?'<span aria-hidden="true">Ⅱ</span> Pause video':'<span aria-hidden="true">▶</span> Play video';heroToggle.setAttribute('aria-label',playing?'Pause background video':'Play background video');const status=document.querySelector('#heroVideoStatus');if(status)status.textContent=playing?'Loading video…':'Tap Play video to watch Veera';}
-function heroPlaying(){heroLayer.classList.add('has-played','is-playing');heroLabel(true)}
+function resumeHeroIfNeeded(){
+  if(!heroReady||!wantsHero||modal.open)return;
+  const state=heroPlayer.getPlayerState();
+  if(state===YT.PlayerState.PLAYING||state===YT.PlayerState.BUFFERING)return;
+  heroPlayer.playVideo();
+}
+function heroPlaying(){
+  clearTimeout(heroResumeTimer);
+  heroLayer.classList.add('has-played','is-playing');heroLabel(true)
+}
 function ensureHero(){
   if(heroLoaded)return;
   heroLoaded=true;
@@ -267,14 +278,20 @@ function ensureHero(){
         heroReady=true;e.target.mute();followHero(heroClips[heroClipIndex][0],true);
         if(wantsHero&&!modal.open){
           if(e.target.getPlayerState()===YT.PlayerState.PLAYING)heroPlaying();
-          else e.target.playVideo();
+          else resumeHeroIfNeeded();
         }else{e.target.pauseVideo();heroLabel(false)}
       },
       onStateChange:e=>{
         if(e.data===YT.PlayerState.PLAYING){
           if(!wantsHero||modal.open){e.target.pauseVideo();return}
           heroPlaying();
-        }else if(e.data===YT.PlayerState.PAUSED){heroLayer.classList.remove('is-playing');heroLabel(false)}
+        }else if(e.data===YT.PlayerState.PAUSED){
+          heroLayer.classList.remove('is-playing');
+          // A temporary pause during a seek is not a user pause. Only resume when the player is still paused.
+          if(heroSeeking&&wantsHero&&!modal.open){
+            clearTimeout(heroResumeTimer);heroResumeTimer=setTimeout(resumeHeroIfNeeded,400);
+          }else{heroLabel(false)}
+        }
         else if(e.data===YT.PlayerState.ENDED&&wantsHero&&!modal.open){heroClipIndex=heroClips.length-1;nextHeroClip()}
       },
       onAutoplayBlocked:()=>{heroLabel(false);wantsHero=false},
@@ -283,8 +300,8 @@ function ensureHero(){
   }).catch(()=>{heroLoaded=false;wantsHero=false;heroLabel(false)});
 }
 heroLabel(wantsHero);if(wantsHero)ensureHero();
-heroToggle.addEventListener('click',()=>{wantsHero=!wantsHero;heroLabel(wantsHero);if(wantsHero){ensureHero();if(heroReady){heroPlayer.mute();heroPlayer.playVideo()}}else if(heroReady)heroPlayer.pauseVideo()});
+heroToggle.addEventListener('click',()=>{wantsHero=!wantsHero;heroLabel(wantsHero);if(wantsHero){ensureHero();if(heroReady){heroPlayer.mute();resumeHeroIfNeeded()}}else if(heroReady){clearTimeout(heroResumeTimer);heroPlayer.pauseVideo()}});
 document.querySelectorAll('[data-video]').forEach(button=>button.addEventListener('click',()=>{modalPaused=wantsHero;if(heroReady)heroPlayer.pauseVideo()}));
-modal.addEventListener('close',()=>{if(modalPaused&&wantsHero&&heroReady){heroPlayer.mute();heroPlayer.playVideo()}modalPaused=false});
+modal.addEventListener('close',()=>{if(modalPaused&&wantsHero&&heroReady){heroPlayer.mute();resumeHeroIfNeeded()}modalPaused=false});
 reduced.addEventListener('change',e=>{if(e.matches){wantsHero=false;if(heroReady)heroPlayer.pauseVideo();heroLabel(false)}});
 </script></body></html>
