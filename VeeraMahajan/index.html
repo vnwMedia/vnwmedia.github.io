@@ -111,12 +111,12 @@ header.stuck .brand img{width:235px;max-height:80px;filter:none}
 @media(max-width:680px){#press .pm-credential-grid{gap:12px;margin-top:23px}#press .pm-credential-grid .pm-credential{padding:15px 13px 17px}#press .pm-credential-grid .pm-credential b{font-size:17px}#press .pm-credential-grid .pm-credential small{font-size:13px}}
 @media(max-width:360px){#press .pm-credential-grid{grid-template-columns:1fr}}
 /* Mobile: subject-following crop of the original YouTube video.
-   The lower 20% of the original video is clipped to keep embedded captions out of view. */
+   Extra overscan above and below the visible stage keeps transient player-title and subtitle edges out of the hero. */
 .hero-video-status{display:none}
 @media (max-width:980px) and (orientation:portrait),(max-width:680px){
   .hero{--mobile-video-top:98px;--mobile-video-height:clamp(450px,130vw,660px);--mobile-headline-offset:clamp(175px,54vw,280px);min-height:auto;padding-top:calc(var(--mobile-video-top) + var(--mobile-headline-offset));padding-bottom:40px;align-items:flex-start}
   .hero-video{inset:var(--mobile-video-top) 0 auto;width:100%;height:var(--mobile-video-height);aspect-ratio:auto;container-type:normal;background:#16272c}
-  .hero-video iframe,.hero-video #hero-player{width:max(100%,calc(var(--mobile-video-height) * 2.222222));height:calc(var(--mobile-video-height) * 1.25);max-width:none;top:0;left:50%;transform:translateX(calc(-50% + var(--hero-pan-offset, -10%)));transition:transform .14s linear;will-change:transform} 
+  .hero-video iframe,.hero-video #hero-player{width:max(100%,calc(var(--mobile-video-height) * 2.444444));height:calc(var(--mobile-video-height) * 1.375);max-width:none;top:calc(var(--mobile-video-height) * -.125);left:50%;transform:translateX(calc(-50% + var(--hero-pan-offset, -10%)));transition:transform .14s linear;will-change:transform} 
   .hero-video.hero-cut iframe,.hero-video.hero-cut #hero-player{transition:none}
   .hero-video::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,26,29,.06) 0%,rgba(15,26,29,.12) 20%,rgba(15,26,29,.38) 35%,rgba(15,26,29,.79) 54%,#16272c 100%);pointer-events:none}
   .hero::after{background:none!important}
