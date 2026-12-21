@@ -32,7 +32,7 @@
 .inner .live-principle:nth-child(even) .live-letter span{color:#a8dce0}
 .inner .live-principle h3{font-size:clamp(20px,2.1vw,27px);line-height:1.18;color:#fff;margin-bottom:12px;min-height:2.36em}
 .inner .live-principle p{font-size:15.5px;color:#d9e8e8;line-height:1.65}
-.inner main .next-step{background:#faedf4;padding:clamp(46px,5.5vw,77px) 0}
+.inner main .next-step{background:#fff;padding:clamp(46px,5.5vw,77px) 0}
 .inner .next-step-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:32px}
 .inner .next-step .eyebrow{color:#a91d65}
 .inner .next-step h2{font-size:clamp(2.35rem,4.1vw,3.7rem)}
@@ -73,7 +73,7 @@
 /* Press kit uses the same visible transitions without changing its layout. */
 .press-page main>section:nth-of-type(odd){background:#e9f4f4}
 .press-page main>section:nth-of-type(even){background:white}
-.press-page main>section#booking{background:#faedf4}
+.press-page main>section#booking{background:#fff}
 .press-page main>section:nth-of-type(3) .card{background:#fff;border-top:3px solid #4da7ad}
 .press-page main>section:nth-of-type(3) .card:nth-child(2){border-top-color:#cc2c80}
 .press-page main>section:not(.hero){padding:clamp(42px,5.8vw,72px) 0}
@@ -86,3 +86,6 @@
 
 /* Modern handset icon, replacing the legacy telephone glyph. */
 #header .mobile-phone span{display:block;width:22px;height:22px;flex:0 0 22px;font-size:0;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M22%2016.92v3a2%202%200%200%201-2.18%202%2019.79%2019.79%200%200%201-8.63-3.07%2019.5%2019.5%200%200%201-6-6A19.79%2019.79%200%200%201%202.12%204.2%202%202%200%200%201%204.11%202h3a2%202%200%200%201%202%201.72c.13.96.36%201.9.69%202.81a2%202%200%200%201-.45%202.11L8.09%209.91a16%2016%200%200%200%206%206l1.27-1.27a2%202%200%200%201%202.11-.45c.91.33%201.85.56%202.81.69A2%202%200%200%201%2022%2016.92z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M22%2016.92v3a2%202%200%200%201-2.18%202%2019.79%2019.79%200%200%201-8.63-3.07%2019.5%2019.5%200%200%201-6-6A19.79%2019.79%200%200%201%202.12%204.2%202%202%200%200%201%204.11%202h3a2%202%200%200%201%202%201.72c.13.96.36%201.9.69%202.81a2%202%200%200%201-.45%202.11L8.09%209.91a16%2016%200%200%200%206%206l1.27-1.27a2%202%200%200%201%202.11-.45c.91.33%201.85.56%202.81.69A2%202%200%200%201%2022%2016.92z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;}
+
+/* Keep the call to action white and maintain alternation on the testimonials page. */
+body.inner.testimonials-page main>section.innerhero{background:#fff}body.inner.testimonials-page main>section.testimonials{background:#e7f2f2}body.inner.testimonials-page .review{background:#fff}body.inner.testimonials-page .review:nth-child(even){background:#fff;border-top-color:#cc2c80}
