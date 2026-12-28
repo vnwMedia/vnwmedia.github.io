@@ -30,3 +30,9 @@ The GitHub Pages demo is public and uses fictional records only. All payments, e
 
 ## Mobile acceptance result — December 28, 2026
 All three plans passed the browser walkthrough from landing-page signup to job signoff, photo evidence, completion PDF and owner overview at the tested mobile viewport sizes. Library and rear-camera inputs are implemented; JPEG/EXIF orientation, WebP, PNG, high-detail mode, 15-photo cap, offline simulation and duplicate handling were exercised. Physical iPhone/Android capture, HEIC/HEIF, real network interruption, touch signatures and authenticated cloud uploads remain required acceptance tests. See QA-RESULTS.md.
+
+## Follow-up fixes — December 28, 2026
+
+The eight reviewed gaps have prototype corrections: combined-site pricing, duplicate renewal protection, plan role eligibility, authorized capacity changes, downgrade safeguards, job editing/reassignment, named crews and location registry, and warehouse release evidence/PDF. Owner-generated expansion quote now routes to customer approval; customer confirmed $349 → $448 in the published demo. Regression result: 96/96 checks passed; see QA-RESULTS.md for evidence.
+
+Still open for approval/pre-production: complete parity with existing workflows (including secure QR reports, packing slip parsing, linked return/warehouse reconciliation); registry-constrained legacy WMS locations; server-enforced role and site membership; production seat reduction and billing cycle policy; actual billing/email/private uploads; physical iPhone/Android HEIC, camera, signature and real connectivity tests; tenant isolation/concurrency, monitoring/backups and staging. GitHub Pages remains the review environment only. No Vercel/live app changes and no local development copy.
