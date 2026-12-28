@@ -49,3 +49,15 @@ Still open for approval/pre-production: complete parity with existing workflows 
 - [x] Fresh Team, Operations and Warehouse signup/payment simulation through evidence upload, completion PDF, and owner portfolio/storage QA. 125/125 in-memory regression assertions passed.
 
 **Still open before production or full parity approval:** native PDF/scanned packing-slip extraction/OCR on representative user-provided documents; CSV file picker acceptance; quarantine disposition, real cross-device QR scans and attachments; authenticated user/tenant/site assignments, server storage and upload confirmation, real charge/tax/proration/renewal cycle policy, real emails, concurrency, device testing, backup/restore. Do not deploy to Vercel or access production data until separately authorized. All prototype source and documentation stay in GitHub.
+
+
+## PDF / QR / quarantine extension — December 28, 2026
+
+- [x] PDF text and image-only English OCR reader implementation, fully vendored in Dock2Desk; review required before stock receipt; original attachment and duplicate file hash guard.
+- [x] Original PDF attachment download controls on receiving history and specific job report, including local read-only QR report.
+- [x] Fixed public fictional cross-device QR sample with synthetic evidence image and two PDF documents. Independent decoder confirmed both sample and browser-local report QR payloads.
+- [x] Quarantine disposition ledger, available inventory release or disposal, notes, scope and quantity guards.
+- [x] 140/140 mocked logical regression checks on re-fetched committed source; static actual SVG decoded independently and sample PDFs structurally validated.
+- [ ] Run qa-browser.html actual PDF/OCR/QR/fetch smoke tests on published GitHub Pages, confirm Pages deployment, complete actual PDF picker/preview/duplicate/attachment workflow and re-walk Team/Operations/Warehouse in a browser. Browser/desktop connection unavailable for this pass.
+- [ ] Physical iPhone and Android scanning/camera/HEIC/cellular tests and representative redacted packing slips.
+- [ ] Production authentication, server-enforced tenant/site membership, private cross-device report tokens and storage, secure file processing, actual billing/email, concurrency, backups/recovery and vendor dependency review. Static GitHub Pages cannot provide production private report sharing. No Vercel or live app changes authorized.
