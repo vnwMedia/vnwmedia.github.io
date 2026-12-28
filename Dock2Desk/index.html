@@ -45,6 +45,13 @@ aside{top:76px;min-height:calc(100vh - 76px)}
 .dashboardMetrics{grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
 @media(max-width:1040px){.sectionHead:has(.roleContext){flex-direction:column;gap:16px}.roleContext{align-self:stretch;justify-content:flex-start}.roleContext label{width:min(230px,50%);flex:0 1 230px}}
 @media(max-width:580px){.roleContext{width:100%;display:grid;grid-template-columns:1fr;gap:10px;padding:12px}.roleContext label{width:100%;font-size:12px}.roleContext select{font-size:16px;min-height:42px}.dashboardMetrics{grid-template-columns:1fr}}
+
+/* Keep the role-group anchor stable when a secondary filter appears. */
+.roleContext{width:386px}
+.roleContext label{width:auto;flex:1 1 0}
+@media(min-width:581px){.dashboardMetrics:has(>.metric:nth-child(3)):not(:has(>.metric:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}.dashboardMetrics .metric{min-width:0;overflow-wrap:anywhere}}
+@media(max-width:1040px){.roleContext{width:100%}.roleContext label{width:auto;flex:1 1 0}.roleContext label:only-child{max-width:none}}
+@media(max-width:580px){.roleContext label{width:100%;flex:initial}.roleContext{width:100%}}
 </style>
 </head>
 <body><div id="app"></div><div id="toast" class="toast hidden" role="status"></div>
