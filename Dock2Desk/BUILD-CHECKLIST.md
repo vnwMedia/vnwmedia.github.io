@@ -6,11 +6,11 @@ The GitHub Pages demo is public and uses fictional records only. All payments, e
 |---|---|---|
 | Public website | Landing page, plan comparison, trial and signup routing, customer login entry | Final branding, accessible responsive QA, approved terms/privacy and contact channels, production domain, contact/demo inquiry delivery and analytics |
 | Account identity | Demo gate, required fields, fictional verification, duplicate company rejection, access requests | Individual credentials, verified email delivery, invited member acceptance, password recovery, MFA, secure sessions and tenant membership |
-| Checkout and subscription | Three approved-for-review price examples, successful/declined/delayed simulated payment, demo trial conversion and expiry, billing invoices | Hosted checkout and taxes, payment webhooks and idempotency, trial invitation redemption, actual prorated quotes/approval, renewal recovery, cancellation/export and retention policy |
+| Checkout and subscription | Three approved-for-review price examples, successful/declined/delayed simulated payment, demo trial conversion and expiry, billing invoices | Hosted checkout and taxes, payment webhooks and idempotency, real email invitation redemption, actual prorated quotes/approval, renewal recovery, production retention policy; demo cancellation and record export implemented |
 | Company onboarding | First location, crew, optional colleague and warehouse name | Real site assignments, inventory opening stock, multi-location access and first-task walkthrough per package |
-| Team operations | Work order samples, role views, actual browser photo compression and simulated completion | Real dispatch/assignment, counts, damage exceptions, recipient signatures and generated signed PDFs |
-| Operations | Dealer view and sample requests | Dealer-specific order isolation, request/dispatch/delivery, partial refusal, returns and pickup signatures/reports |
-| Warehouse | Partial-pull sample | Receiving, stock/bin records, transfers, partial release and outstanding quantity, QR/report access and reconciliation |
+| Team operations | Editable work-order creation, assignment, count validation, exception notes, typed and optional drawn acknowledgment, photo completion gate, local PDF generation | Production authentication, full existing workflow parity, enforce assignment and evidentiary integrity, mobile signature QA |
+| Operations | Demo dealer-specific requests, dispatch assignment, partial refusal, linked return pickup and reports | Server-enforced dealer identity and isolation, operational edge cases and production parity |
+| Warehouse | Receive stock by SKU/site/bin, request and partially release quantities, send and partially receive transfers, reconcile outstanding stock | Inventory concurrency, WMS PDF/packing slips, secure QR/report delivery, real location membership and production parity |
 | Photos | Real JPEG resizing, thumbnail, high detail, file hash duplicate prevention, 15-photo cap, browser persistence and simulated retry/completion | Mobile camera and file-format coverage, weak connection, simultaneous drivers, resumable private storage, server checksum/confirmation, immutable evidence workflow, retention and export |
 | Platform owner | Portfolio, account detail, onboarding, membership controls, trial invitations, payment reconciliation, write-only audit entries, quotes and support request preview, reports, storage statistics | Separate named owner logins, MFA, owner permission policy, scoped support approval and expiry, invoice webhook reconciliation and actual dunning, data export and operational alerts, immutable audit log |
 | Platform operations | Launch readiness view | Separate hosting, database and storage, automated tenant tests, logs/monitoring, error alerts, backups and restore exercise, staged rollout, production security review |
@@ -20,3 +20,10 @@ The GitHub Pages demo is public and uses fictional records only. All payments, e
 - Prototype-only GitHub Pages; no changes to the current live application's infrastructure or repositories.
 - Keep owner and subscriber permissions separate in production. The demo role switch and login are presentation features, not authentication.
 - Verify each acceptance item prior to claiming production readiness.
+
+## Operational prototype acceptance
+- Create a structured job, record accepted and exception counts with recipient acknowledgment, attach optimized evidence, complete, and download the local PDF.
+- Dealer A requests delivery; Dealer B cannot see A’s request in the demo role; manager assigns; crew records partial refusal; manager creates one linked return pickup.
+- Receive ten stock units, request six, release four and then two; verify on hand and outstanding quantities. Send four units to a second location, receive three then one, and reconcile transit.
+- Assisted trial invitation is redeemed into the same demo company without a paid invoice or duplicate workspace.
+- All production account, email, payment, upload, QR and storage integrations remain separate work.
