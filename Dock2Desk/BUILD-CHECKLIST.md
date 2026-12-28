@@ -27,3 +27,6 @@ The GitHub Pages demo is public and uses fictional records only. All payments, e
 - Receive ten stock units, request six, release four and then two; verify on hand and outstanding quantities. Send four units to a second location, receive three then one, and reconcile transit.
 - Assisted trial invitation is redeemed into the same demo company without a paid invoice or duplicate workspace.
 - All production account, email, payment, upload, QR and storage integrations remain separate work.
+
+## Mobile acceptance result — December 28, 2026
+All three plans passed the browser walkthrough from landing-page signup to job signoff, photo evidence, completion PDF and owner overview at the tested mobile viewport sizes. Library and rear-camera inputs are implemented; JPEG/EXIF orientation, WebP, PNG, high-detail mode, 15-photo cap, offline simulation and duplicate handling were exercised. Physical iPhone/Android capture, HEIC/HEIF, real network interruption, touch signatures and authenticated cloud uploads remain required acceptance tests. See QA-RESULTS.md.
