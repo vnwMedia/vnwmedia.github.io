@@ -1,0 +1,1 @@
+PDF.js 4.10.38 — Mozilla Foundation, Apache-2.0. Verbatim distribution artifacts vendored from the cdnjs GitHub repository at ajax/libs/pdf.js/4.10.38/. Main blob 352640 characters; worker blob 1375807 characters. Both served from this repository. Use isEvalSupported:false, local file buffers, and no external font/CDN URLs. Upgrade and security review before production.
