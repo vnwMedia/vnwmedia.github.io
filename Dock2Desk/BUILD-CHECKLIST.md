@@ -36,3 +36,16 @@ All three plans passed the browser walkthrough from landing-page signup to job s
 The eight reviewed gaps have prototype corrections: combined-site pricing, duplicate renewal protection, plan role eligibility, authorized capacity changes, downgrade safeguards, job editing/reassignment, named crews and location registry, and warehouse release evidence/PDF. Owner-generated expansion quote now routes to customer approval; customer confirmed $349 → $448 in the published demo. Regression result: 96/96 checks passed; see QA-RESULTS.md for evidence.
 
 Still open for approval/pre-production: complete parity with existing workflows (including secure QR reports, packing slip parsing, linked return/warehouse reconciliation); registry-constrained legacy WMS locations; server-enforced role and site membership; production seat reduction and billing cycle policy; actual billing/email/private uploads; physical iPhone/Android HEIC, camera, signature and real connectivity tests; tenant isolation/concurrency, monitoring/backups and staging. GitHub Pages remains the review environment only. No Vercel/live app changes and no local development copy.
+
+
+## Extended operational pass — December 28, 2026
+
+- [x] Warehouse registry-constrained receipt, pull and transfer; facility-specific demo scopes and explicit legacy mapping.
+- [x] Structured copied packing slip or CSV/text import, quantity preview, short/backorder and duplicate receipt protection (paste flow browser-tested; CSV input logic tested).
+- [x] Linked pickup completion and partial warehouse intake: available stock vs quarantined units; duplicate/over-receipt blocked.
+- [x] Expiring QR graphic and read-only report link, one report's photos/PDF and revoke in open tab (browser-local only).
+- [x] Customer approval/decline of demo support request, ending session; unused paid seat reduction with explicit consent; fictional company switching.
+- [x] Photo compression budget accounts for already-small source images; label if conversion still grows image.
+- [x] Fresh Team, Operations and Warehouse signup/payment simulation through evidence upload, completion PDF, and owner portfolio/storage QA. 125/125 in-memory regression assertions passed.
+
+**Still open before production or full parity approval:** native PDF/scanned packing-slip extraction/OCR on representative user-provided documents; CSV file picker acceptance; quarantine disposition, real cross-device QR scans and attachments; authenticated user/tenant/site assignments, server storage and upload confirmation, real charge/tax/proration/renewal cycle policy, real emails, concurrency, device testing, backup/restore. Do not deploy to Vercel or access production data until separately authorized. All prototype source and documentation stay in GitHub.
