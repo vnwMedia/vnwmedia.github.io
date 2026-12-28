@@ -34,3 +34,27 @@ Added separate multiple-file library picker and rear-camera capture input, 16px 
 
 ### Not yet verified
 Physical iPhone Safari and Android Chrome camera/permission prompts, HEIC/HEIF native decode (no valid HEIC fixture was available), backgrounding and real weak-cellular recovery, touch signatures, real multi-user concurrency, secure upload endpoint, actual cloud persistence and server confirmation, production authentication and real billing/email. Do not claim production or device acceptance until these are tested. No existing live app or production data or infrastructure was touched.
+
+## Follow-up prototype correction — December 28, 2026
+
+Source and regression runner updated directly in GitHub (application commit fdc305b239a1952ffc5785ec1b2e27fafd6ffc00; runner commit 7b1647ce79149bfaf7a437285a3be161cdc49a84). Re-fetched committed source and exercised it in memory: **96/96 assertions passed** (65 previous plus 31 new).
+
+| Issue | Corrected behavior |
+|---|---|
+| Combined site pricing | One combined warehouse/dispatch site costs $199/month, not $298; explicit charge previews and approval. |
+| Duplicate simulated invoices | Duplicate renewal prevented; successful retry settles the same failed invoice. |
+| Plan permissions | Team excludes dealer/warehouse roles; warehouse-plan downgrade only after incompatible capacity and open work are resolved. |
+| Manager billing | Only authorized admin can add billable sites, staff or capacity; pending invites don't consume active seats. |
+| Owner expansion | Quote is previewed, pending approval and checked for stale capacity before confirmation. |
+| Assignments | Named crews and locations, assignment filters, job edit/reassignment, protected completion history and signed counts. |
+| Location lifecycle | Registry and archive/conversion safeguards for work, staff, inventory and transfers. |
+| Warehouse release | Partial stock release links a separate evidence job; typed acknowledgment, optimized photo, signed report, no duplicate decrement. |
+
+Published desktop browser follow-up (synthetic data only):
+- Warehouse signup at $1,299; one named combined site raised total to $1,498, with two dispatch and two warehouse sites. Renewal repeated without duplicate invoice; manager lacked add-location action.
+- Two named crews, invited staff activation, job created then edited and reassigned from North to South; North no longer saw job, South did.
+- Received 10 units, pulled 6, released 4. On hand 6 and outstanding 2. Linked evidence job received a typed acknowledgment and synthetic JPEG (6.72 MB → 337 KB, about 95% smaller); confirmed, completed, and downloaded signed completion PDF. Inventory still 6 and remainder 2.
+- Team signup at $349; Dealer and Warehouse absent from both role selector and invitations.
+- Owner quote for additional dispatch branch: $349 → $448; existing subscription remained at $349 pending approval, customer approved in portal, then recurring total became $448 and locations showed two dispatch bases. No money charged; historical $349 invoice retained. No browser console errors observed.
+
+Remaining limitations: demo actors and storage are not production security or persistence; actual payment, real multi-user concurrency, physical iPhone/Android tests, native HEIC, touch signatures, real network interruptions, server-confirmed private uploads, secure QR reports, packing slip parsing, linked return/warehouse reconciliation and complete site membership scoping remain unverified or unimplemented. Legacy inventory site entry may still be free text, not fully constrained to the registry. Purchased seat capacity is retained on suspension; production seat reduction policy remains to be agreed. Renewal duplication guard simulates a single cycle, not a real billing scheduler. No changes to Vercel, the live application, its data, or any production repository. All prototype source changes are GitHub-only.
